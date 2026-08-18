@@ -1,9 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 
 app = FastAPI()
 
-# Lista em memória para guardar as transações
 transacoes_db = []
 
 @app.on_event("startup")
@@ -18,14 +17,24 @@ def read_root():
     return {"mensagem": "API Financeira rodando com sucesso!"}
 
 @app.post("/api/transacao")
-def criar_transacao(transacao: dict):
-    # Converte todas as chaves do dicionário recebido para minúsculas (evita erros do iPhone)
-    transacao_limpa = {k.lower(): v for k, v in transacao.items()}
+async def criar_transacao(request: Request):
+    try:
+        # Lê o texto cru enviado pelo iPhone e imprime nos logs do Render
+        corpo_bruto = await request.body()
+        print(text := corpo_bruto.decode('utf-8'))
+        print(f"📦 CORPO BRUTO RECEBIDO DO IPHONE:\n{text}")
+        
+        # Tenta converter para JSON
+        transacao = await request.json()
+        transacao_limpa = {k.lower(): v for k, v in transacao.items()}
+        
+        transacoes_db.append(transacao_limpa)
+        print(f"✅ Transação salva com sucesso: {transacao_limpa}")
+        return {"status": "sucesso", "mensagem": "Transação registrada!"}
     
-    transacoes_db.append(transacao_limpa)
-    print(f"Transação recebida: {transacao_limpa}")
-    print("📊 Visualize no relatório: https://api-financeira-dm5x.onrender.com/relatorio")
-    return {"status": "sucesso", "mensagem": "Transação registrada!"}
+    except Exception as e:
+        print(f"❌ ERRO AO PROCESSAR JSON: {e}")
+        return {"status": "erro", "detalhe": str(e)}
 
 @app.get("/relatorio", response_class=HTMLResponse)
 def ver_relatorio():
