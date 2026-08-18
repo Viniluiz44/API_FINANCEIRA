@@ -6,6 +6,13 @@ app = FastAPI()
 # Lista em memória para guardar as transações
 transacoes_db = []
 
+@app.on_event("startup")
+def startup_event():
+    print("\n" + "="*50)
+    print("🚀 API INICIADA COM SUCESSO!")
+    print("📊 Link do Relatório: https://api-financeira-dm5x.onrender.com/relatorio")
+    print("="*50 + "\n")
+
 @app.get("/")
 def read_root():
     return {"mensagem": "API Financeira rodando com sucesso!"}
@@ -14,6 +21,7 @@ def read_root():
 def criar_transacao(transacao: dict):
     transacoes_db.append(transacao)
     print(f"Transação recebida: {transacao}")
+    print("📊 Visualize no relatório: https://api-financeira-dm5x.onrender.com/relatorio")
     return {"status": "sucesso", "mensagem": "Transação registrada!"}
 
 @app.get("/relatorio", response_class=HTMLResponse)
