@@ -19,8 +19,11 @@ def read_root():
 
 @app.post("/api/transacao")
 def criar_transacao(transacao: dict):
-    transacoes_db.append(transacao)
-    print(f"Transação recebida: {transacao}")
+    # Converte todas as chaves do dicionário recebido para minúsculas (evita erros do iPhone)
+    transacao_limpa = {k.lower(): v for k, v in transacao.items()}
+    
+    transacoes_db.append(transacao_limpa)
+    print(f"Transação recebida: {transacao_limpa}")
     print("📊 Visualize no relatório: https://api-financeira-dm5x.onrender.com/relatorio")
     return {"status": "sucesso", "mensagem": "Transação registrada!"}
 
